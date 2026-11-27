@@ -12,7 +12,7 @@ public class Config {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 
     public static final ModConfigSpec.BooleanValue NIGHTMARES_ENABLED = BUILDER.comment("Can nightmares trigger?").define("nightmaresEnabled", true);
-    public static final ModConfigSpec.IntValue NIGHTMARE_CHANCE = BUILDER.comment("Chance (%) for you to get a nightmare when sleeping").defineInRange("nightmareChance", 20, 0, 100);
+    public static final ModConfigSpec.IntValue NIGHTMARE_CHANCE = BUILDER.comment("Chance (%) for you to get a nightmare when sleeping").defineInRange("nightmareChance", 15, 0, 100);
 
 
     static final ModConfigSpec SPEC = BUILDER.build();
