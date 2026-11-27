@@ -23,7 +23,8 @@ public class FamiliarDimensionScript implements Nightmare {
             38,
             false,
             false,
-            130
+            130,
+            false
     );
 
     @Override

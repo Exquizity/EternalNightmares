@@ -1,6 +1,7 @@
 package com.eternalnightmares.util;
 
 import com.eternalnightmares.EternalNightmares;
+import com.eternalnightmares.nightmares.HappyHomeDimensionScript;
 import com.eternalnightmares.nightmares.StaircaseDimensionScript;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -13,17 +14,21 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.food.FoodData;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.slf4j.Logger;
 import com.eternalnightmares.nightmares.data.Nightmare;
 
 import java.util.List;
 import net.minecraft.world.level.Level;
 
+@EventBusSubscriber(modid = EternalNightmares.MODID)
 public class NightmareCore {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     private static final List<Nightmare> NIGHTMARES = List.of( // note to self, I need to add to the list WHEN I ADD A NEW NIGHTMARE
-            new StaircaseDimensionScript()
+            new HappyHomeDimensionScript()
 
 
     );
@@ -103,6 +108,19 @@ public class NightmareCore {
             });
 
         });
+    }
 
+    @SubscribeEvent
+    public static void onServerTick(ServerTickEvent.Post event) {
+        // Runs the Tick() in the nightmare dimension if the option is enabled + they are actually there
+        for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
+            String dimension = player.serverLevel().dimension().location().toString();
+
+            for (Nightmare nightmare : NIGHTMARES) {
+                if (nightmare.data().target().equals(dimension) && nightmare.data().containsTickFunction()) {
+                    nightmare.Tick(player);
+                }
+            }
+        }
     }
 }

@@ -17,7 +17,8 @@ public class StaircaseDimensionScript implements Nightmare {
             45,
             true,
             false,
-            100
+            100,
+            false
     );
 
     @Override

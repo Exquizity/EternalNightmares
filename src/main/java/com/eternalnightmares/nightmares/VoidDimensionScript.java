@@ -13,7 +13,8 @@ public class VoidDimensionScript implements Nightmare {
             30,
             true,
             false,
-            50
+            50,
+            false
     );
 
     @Override
