@@ -11,11 +11,15 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import com.mojang.logging.LogUtils;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodData;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.slf4j.Logger;
 import com.eternalnightmares.nightmares.data.Nightmare;
@@ -108,6 +112,53 @@ public class NightmareCore {
             });
 
         });
+    }
+
+    private static boolean IsPlayerInNightmare(Player player) {
+        // Is the player in a nightmare (duh)
+        String dimension = player.level().dimension().location().toString();
+
+        for (Nightmare nightmare : NIGHTMARES) {
+            if (nightmare.data().target().equals(dimension)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    @SubscribeEvent
+    public static void onBreak(BlockEvent.BreakEvent event) { // cancel block breaking in nightmares
+        if (IsPlayerInNightmare(event.getPlayer())) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPlace(BlockEvent.EntityPlaceEvent event) { // cancel block placing in nightmares
+        if (event.getEntity() instanceof Player player && IsPlayerInNightmare(player)) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) { // cancel right clicking
+        if (!IsPlayerInNightmare(event.getEntity())) {
+            return;
+        }
+
+        event.setCanceled(true);
+        event.setCancellationResult(InteractionResult.FAIL);
+    }
+
+    @SubscribeEvent
+    public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) { // ^^^^^^^^^ (but for items)
+        if (!IsPlayerInNightmare(event.getEntity())) {
+            return;
+        }
+
+        event.setCanceled(true);
+        event.setCancellationResult(InteractionResult.FAIL);
     }
 
     @SubscribeEvent
