@@ -3,5 +3,6 @@
   "entity.eternalnightmares.bluewisp": "Blue Wisp",
   "subtitles.heartbeat": "Heartbeat",
   "eternalnightmares.configuration.nightmaresEnabled": "Nightmares Enabled",
-  "eternalnightmares.configuration.nightmareChance": "Nightmare Chance"
+  "eternalnightmares.configuration.nightmareChance": "Nightmare Chance",
+  "eternalnightmares.message.cannot_sleep.scared" : "I'm too scared to sleep right now.."
 }

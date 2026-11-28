@@ -9,6 +9,8 @@ import net.minecraft.world.level.Level;
 import java.util.Set;
 
 public class TBSNightmareCompat implements NightmareCompat {
+    // Compatibility for tbs is simply tbs has priority over taking the player to it's own nightmare. if both EN and
+    // tbs land on the nightmare chance, tbs will always take the player instead of EN
     private static final Set<ResourceLocation> Nightmare_Dimensions = Set.of(
             ResourceLocation.parse("thebrokenscript:library"),
             ResourceLocation.parse("thebrokenscript:concrete"),

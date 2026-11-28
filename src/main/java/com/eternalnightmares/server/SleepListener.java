@@ -3,10 +3,14 @@ package com.eternalnightmares.server;
 import com.eternalnightmares.Config;
 import com.eternalnightmares.EternalNightmares;
 import com.eternalnightmares.compat.NightmareCompats;
+import com.eternalnightmares.compat.nomoon.NoMoonCompat;
 import com.eternalnightmares.util.NightmareCore;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerWakeUpEvent;
 import com.mojang.logging.LogUtils;
 import org.slf4j.Logger;
@@ -45,6 +49,21 @@ public class SleepListener {
             NightmareCore.StartNightmareForPlayer(player);
         } else {
             LOGGER.info("Nightmare chance roll failed");
+        }
+    }
+
+    @SubscribeEvent
+    public static void PlayerTriesToSleep(CanPlayerSleepEvent event) {
+        if (event.getProblem() != null || event.getVanillaProblem() != null) {
+            return;
+        }
+
+        ServerPlayer player = event.getEntity();
+
+        if (NoMoonCompat.IsChaoticNight(player.level())) {
+            event.setProblem(Player.BedSleepingProblem.OTHER_PROBLEM);
+            player.displayClientMessage(Component.translatable("eternalnightmares.message.cannot_sleep.scared"), true);
+            return;
         }
     }
 }
