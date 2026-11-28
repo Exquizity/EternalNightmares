@@ -1,0 +1,12 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.eternalnightmares.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "TBSTeleportMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

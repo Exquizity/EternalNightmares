@@ -1,6 +1,8 @@
 package com.eternalnightmares.nightmares;
 
 import com.eternalnightmares.EternalNightmares;
+import com.eternalnightmares.compat.ExtNightmareMsg;
+import com.eternalnightmares.compat.NightmareCompats;
 import com.eternalnightmares.nightmares.data.Nightmare;
 import com.eternalnightmares.nightmares.data.NightmareData;
 import com.eternalnightmares.util.Scheduler;
@@ -28,7 +30,15 @@ public class StaircaseDimensionScript implements Nightmare {
 
     @Override
     public void Main(ServerPlayer player) {
+        if (NightmareCompats.activeMod(player) != null || ExtNightmareMsg.remove(player) != null) {
+            return;
+        }
+
         Scheduler.schedule(5, () -> {
+            if (NightmareCompats.activeMod(player) != null || ExtNightmareMsg.remove(player) != null) {
+                return;
+            }
+
             ServerLevel level = player.serverLevel();
 
             Optional<BlockPos> target = BlockPos.findClosestMatch(

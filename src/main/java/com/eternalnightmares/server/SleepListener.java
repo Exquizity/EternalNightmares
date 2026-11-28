@@ -2,6 +2,7 @@ package com.eternalnightmares.server;
 
 import com.eternalnightmares.Config;
 import com.eternalnightmares.EternalNightmares;
+import com.eternalnightmares.compat.NightmareCompats;
 import com.eternalnightmares.util.NightmareCore;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -21,6 +22,18 @@ public class SleepListener {
         }
 
         LOGGER.info("Player woke up.");
+
+        if (!player.isSleepingLongEnough()) {
+            return; // cant start if you stop sleeping early
+        }
+
+        if (NightmareCore.IsPlayerInNightmare(player)) {
+            return; // cant start if youre somehow already in a nightmare
+        }
+
+        if (NightmareCompats.activeMod(player) != null) {
+            return; // cant start if youre in a different mod's nightmare (if has compat)
+        }
 
         if (!Config.NIGHTMARES_ENABLED.get()) {
             LOGGER.info("Nightmares cannot trigger because the config has it off");

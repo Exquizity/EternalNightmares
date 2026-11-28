@@ -1,8 +1,12 @@
 package com.eternalnightmares.util;
 
 import com.eternalnightmares.EternalNightmares;
+import com.eternalnightmares.compat.ExtNightmareMsg;
+import com.eternalnightmares.compat.NightmareCompats;
+import com.eternalnightmares.nightmares.FamiliarDimensionScript;
 import com.eternalnightmares.nightmares.HappyHomeDimensionScript;
 import com.eternalnightmares.nightmares.StaircaseDimensionScript;
+import com.eternalnightmares.nightmares.VoidDimensionScript;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -18,6 +22,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodData;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -32,8 +37,10 @@ public class NightmareCore {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     private static final List<Nightmare> NIGHTMARES = List.of( // note to self, I need to add to the list WHEN I ADD A NEW NIGHTMARE
-            new HappyHomeDimensionScript()
-
+            new HappyHomeDimensionScript(),
+            new StaircaseDimensionScript(),
+            new VoidDimensionScript(),
+            new FamiliarDimensionScript()
 
     );
 
@@ -91,8 +98,16 @@ public class NightmareCore {
 
         Nightmare selected = NIGHTMARES.get(player.getRandom().nextInt(NIGHTMARES.size()));
 
-        // take the player to the dimension after 1 tick after waking up
-        Scheduler.schedule(1, () -> {
+        // take the player to the dimension 2 ticks after waking up
+        Scheduler.schedule(2, () -> {
+            String ext = NightmareCompats.activeMod(player); // ext = external mod
+            String messaged = ExtNightmareMsg.remove(player);
+            String externalnightmare = ext != null ? ext : messaged;
+            if (externalnightmare != null) {
+                LOGGER.info("Cancelling nightmare because another compatible mod is taking over > {}", externalnightmare);
+                return;
+            }
+            // This code up here ^^ handles cancelling the nightmare if a compatible mod triggers their own nightmare
 
             ResourceKey<Level> key = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(selected.data().target()));
             ServerLevel dimension = player.server.getLevel(key);
@@ -105,7 +120,7 @@ public class NightmareCore {
 
             selected.Main(player); // starts the nightmares main func
             player.getAbilities().invulnerable = true;
-            player.onUpdateAbilities();
+            player.onUpdateAbilities(); // makes ^^ happen
 
             Scheduler.schedule(selected.data().duration() * 20, () -> { // schedule NightmareTimeoutForPlayer after nightmare data duration * 20 (ticks)
                 NightmareTimeoutForPlayer(player, selected);
@@ -114,7 +129,7 @@ public class NightmareCore {
         });
     }
 
-    private static boolean IsPlayerInNightmare(Player player) {
+    public static boolean IsPlayerInNightmare(Player player) {
         // Is the player in a nightmare (duh)
         String dimension = player.level().dimension().location().toString();
 
@@ -125,6 +140,32 @@ public class NightmareCore {
         }
 
         return false;
+    }
+
+    @SubscribeEvent
+    public static void onChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+
+        if (player.isCreative() || player.isSpectator()) {
+            return;
+        }
+
+        String from = event.getFrom().location().toString();
+        boolean leftOwnNightmare = false;
+
+        for (Nightmare nightmare : NIGHTMARES) {
+            if (nightmare.data().target().equals(from)) {
+                leftOwnNightmare = true;
+                break;
+            }
+        }
+
+        if (leftOwnNightmare || NightmareCompats.activeMod(player) != null) {
+            player.getAbilities().invulnerable = false;
+            player.onUpdateAbilities();
+        }
     }
 
     @SubscribeEvent
