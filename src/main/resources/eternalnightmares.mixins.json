@@ -4,7 +4,10 @@
   "package": "com.eternalnightmares.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "TBSTeleportMixin"
+    "TBSTeleportMixin",
+    "NoMoonTickMixin",
+    "NoMoonEventHandlerMixin",
+    "NoMoonPlayerTickMixin"
   ],
   "injectors": {
     "defaultRequire": 1
